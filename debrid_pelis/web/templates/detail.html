@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% from "macros.html" import card, person_link %}
+{% block title %}{{ meta.name }} · VELORA{% endblock %}
+{% block content %}
+<section class="detail-hero" style="--hero-image: url('{{ meta.background or meta.poster }}')">
+  <div class="hero-shade"></div>
+  <div class="detail-wrap">
+    <div class="detail-poster">
+      {% if meta.poster %}
+        <img src="{{ meta.poster }}" alt="{{ meta.name }}">
+      {% else %}
+        <div class="poster-fallback">{{ meta.name[:1]|upper }}</div>
+      {% endif %}
+    </div>
+    <div class="detail-info">
+      <span class="eyebrow">{{ kind_label(meta.type) }}</span>
+      <h1>{{ meta.name }}</h1>
+      {% if meta.original_name and meta.original_name != meta.name %}
+        <p class="original-title">Título original: {{ meta.original_name }}</p>
+      {% endif %}
+      {% if meta.tagline %}<p class="detail-tagline">“{{ meta.tagline }}”</p>{% endif %}
+      <div class="hero-meta">
+        {% if meta.year %}<span>{{ meta.year }}</span>{% endif %}
+        {% if meta.runtime %}<span class="dot">{{ meta.runtime }}</span>{% endif %}
+        {% if meta.genres %}<span class="dot">{{ meta.genres[:3]|genres_text }}</span>{% endif %}
+      </div>
+      {% if meta.rating %}
+      <div class="hero-score detail-score" aria-label="Puntuación {{ meta.rating }} de 10 en {{ meta.rating_source or 'IMDb' }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-velora"></use></svg>
+        <strong>{{ meta.rating }}</strong>
+        <span>{{ meta.rating_source or 'IMDb' }} / 10</span>
+      </div>
+      {% endif %}
+      {% if meta.description %}<p class="detail-description">{{ meta.description }}</p>{% endif %}
+      {% if meta.description_source %}
+        <p class="meta-source">
+          {% if meta.description_url %}
+            <a href="{{ meta.description_url }}" target="_blank" rel="noreferrer">Sinopsis en español: {{ meta.description_source }}</a>
+          {% else %}
+            Sinopsis en castellano: {{ meta.description_source }}
+          {% endif %}
+        </p>
+      {% endif %}
+
+      <div class="actions">
+        {% if meta.type == 'movie' %}
+          {% if source_id %}
+            <button class="btn primary js-sources" type="button"
+              data-type="movie" data-id="{{ source_id }}" data-title="{{ meta.name }}"
+              data-original-title="{{ meta.original_name or meta.name }}"
+              data-alt-titles="{{ (meta.alternative_titles or [])|join('|') }}"
+              data-anime="{{ '1' if meta.original_language == 'ja' and 'Animación' in (meta.genres or []) else '0' }}"
+              data-tmdb="{{ meta.tmdb_id or '' }}"
+              data-poster="{{ meta.poster or '' }}" data-year="{{ meta.year or '' }}">Buscar fuentes</button>
+          {% else %}
+            <div class="notice">Este título no tiene un ID de IMDb asociado; no se pueden buscar fuentes automáticamente.</div>
+          {% endif %}
+          {% if local_movie %}
+            <button class="btn ghost js-play" type="button" data-path="{{ local_movie.path }}">Reproducir</button>
+          {% endif %}
+        {% endif %}
+        {% if meta.trailer_url %}
+          <a class="btn ghost trailer-link" href="{{ meta.trailer_url }}" target="_blank" rel="noreferrer">
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-trailer"></use></svg>
+            Tráiler
+          </a>
+        {% endif %}
+        {% if local_item %}
+          <a class="btn ghost" href="{{ url_for('library_item_page', key=local_item.key) }}">Abrir en biblioteca</a>
+        {% endif %}
+      </div>
+
+      <div class="watch-control" data-watch-id="{{ meta.id }}" data-watch-type="{{ meta.type }}"
+           data-watch-name="{{ meta.name }}" data-watch-poster="{{ meta.poster or '' }}"
+           data-watch-year="{{ meta.year or '' }}" data-watch-rating="{{ meta.rating or '' }}"
+           data-watch-rating-source="{{ meta.rating_source or 'TMDB' }}" data-watch-status="{{ watch_status }}">
+        <span class="watch-label">Mi lista</span>
+        <button class="watch-btn {{ 'active' if watch_status == 'guardada' else '' }}" type="button" data-status="guardada" aria-pressed="{{ 'true' if watch_status == 'guardada' else 'false' }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-bookmark"></use></svg> Guardar
+        </button>
+        <button class="watch-btn {{ 'active' if watch_status == 'pendiente' else '' }}" type="button" data-status="pendiente" aria-pressed="{{ 'true' if watch_status == 'pendiente' else 'false' }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-clock"></use></svg> Pendiente
+        </button>
+        <button class="watch-btn {{ 'active' if watch_status == 'vista' else '' }}" type="button" data-status="vista" aria-pressed="{{ 'true' if watch_status == 'vista' else 'false' }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check"></use></svg> Vista
+        </button>
+      </div>
+
+      {% if request.args.get('archive') %}
+        <div class="notice">Este título viene del Archivo Palantir. Sus enlaces originales de 1fichier están muertos; aquí se buscan fuentes nuevas.</div>
+      {% endif %}
+
+      {% if not has_alldebrid %}
+        <div class="notice">No hay API key de AllDebrid configurada. Las fuentes se pueden buscar, pero no descargar ni reproducir hasta configurarla en <a href="{{ url_for('settings_page') }}">Ajustes</a>.</div>
+      {% endif %}
+
+      {% if meta.directors %}
+        <div class="cast">
+          <span class="muted">Dirección:</span>
+          {% for person in meta.directors %}{{ person_link(person) }}{% if not loop.last %}, {% endif %}{% endfor %}
+        </div>
+      {% endif %}
+      {% if meta.cast %}
+        <div class="cast">
+          <span class="muted">Reparto:</span>
+          {% for person in meta.cast[:8] %}{{ person_link(person) }}{% if not loop.last %}, {% endif %}{% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% if meta.type == 'series' %}
+<section class="episodes-section">
+  <div class="section-head">
+    <h2>Temporadas y episodios</h2>
+    <span class="muted">{{ episode_count }} episodios</span>
+  </div>
+
+  {% if seasons %}
+    <div class="season-tabs">
+      {% for season in seasons %}
+        <button class="season-tab {{ 'active' if season == default_season }}" type="button" data-season-tab="{{ season }}">
+          Temporada {{ season }}
+        </button>
+      {% endfor %}
+    </div>
+
+    {% for season, episodes in seasons.items() %}
+    <div class="episode-list" data-season-panel="{{ season }}" {% if season != default_season %}hidden{% endif %}>
+      {% for video in episodes %}
+        {% set local_file = local_episodes.get(video.season ~ '-' ~ video.episode) %}
+        <article class="episode">
+          {% if video.thumbnail %}
+            <img class="episode-thumb" loading="lazy" src="{{ video.thumbnail }}" alt="">
+          {% else %}
+            <div class="episode-thumb placeholder">T{{ '%02d'|format(video.season) }}E{{ '%02d'|format(video.episode) }}</div>
+          {% endif %}
+          <div class="episode-info">
+            <h3>
+              T{{ '%02d'|format(video.season) }}E{{ '%02d'|format(video.episode) }}
+              {% if video.name %}· {{ video.name }}{% endif %}
+            </h3>
+            {% if video.overview %}<p>{{ video.overview|truncate(200) }}</p>{% endif %}
+            {% if local_file %}<span class="local-tag">En biblioteca · {{ local_file.size|human_size }}</span>{% endif %}
+          </div>
+          <div class="episode-actions">
+            {% if local_file %}
+              <button class="btn small ghost js-play" type="button" data-path="{{ local_file.path }}">Reproducir</button>
+            {% endif %}
+            {% if source_id %}
+              <button class="btn small primary js-sources" type="button"
+                data-type="series"
+                data-id="{{ source_id }}"
+                data-season="{{ video.season }}"
+                data-episode="{{ video.episode }}"
+                data-title="{{ meta.name }} · T{{ '%02d'|format(video.season) }}E{{ '%02d'|format(video.episode) }}"
+                data-original-title="{{ meta.original_name or meta.name }}"
+                data-alt-titles="{{ (meta.alternative_titles or [])|join('|') }}"
+                data-anime="{{ '1' if meta.original_language == 'ja' and 'Animación' in (meta.genres or []) else '0' }}"
+                data-search-title="{{ meta.name }}" data-tmdb="{{ meta.tmdb_id or '' }}"
+                data-poster="{{ meta.poster or '' }}" data-year="{{ meta.year or '' }}">
+                Fuentes
+              </button>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state"><p>El catálogo no tiene episodios para esta serie.</p></div>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if related %}
+<section class="row-section related-section">
+  <div class="section-head">
+    <h2>También en {{ related_genre }}</h2>
+  </div>
+  <div class="card-row">
+    {% for item in related %}{{ card(item) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

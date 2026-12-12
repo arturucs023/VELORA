@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% from "macros.html" import card %}
+{% block title %}VELORA · Inicio{% endblock %}
+{% block content %}
+
+{% if error %}
+<div class="alert error">No se pudo cargar el catálogo: {{ error }}</div>
+{% endif %}
+
+{% include "_hero.html" %}
+
+{% if editorial_collections %}
+<section class="collections-strip">
+  <div class="section-head">
+    <div class="section-heading">
+      <span class="section-kicker">Curaduría VELORA</span>
+      <h2>Colecciones para perderte</h2>
+      <p class="section-note">Décadas, autores y estados de ánimo. No es el catálogo de siempre.</p>
+    </div>
+    <a href="{{ url_for('collections_page') }}">Ver todas →</a>
+  </div>
+  <div class="collection-teaser-grid">
+    {% for collection in editorial_collections %}
+    <a class="collection-teaser tone-{{ collection.tone }}" href="{{ url_for('collection_detail', slug=collection.slug) }}">
+      <span class="collection-kicker">{{ collection.kicker }}</span>
+      <h3>{{ collection.title }}</h3>
+      <p>{{ collection.description|truncate(105) }}</p>
+      <span class="collection-cta">Explorar <span aria-hidden="true">→</span></span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if archive_count %}
+<section class="archive-promo">
+  <div>
+    <span class="eyebrow">Archivo Palantir</span>
+    <h2>{{ "{:,}".format(archive_count).replace(",", ".") }} títulos recuperados</h2>
+    <p class="muted">
+      El catálogo histórico de Palantir, sin los enlaces de 1fichier que ya están borrados.
+      Búscalo aquí y la app resolverá fuentes nuevas para verlo o descargarlo.
+    </p>
+  </div>
+  <a class="btn ghost" href="{{ url_for('archive_page') }}">Explorar el archivo</a>
+</section>
+{% endif %}
+
+{% if active %}
+<section class="active-strip">
+  <div class="section-head">
+    <div class="section-heading">
+      <span class="section-kicker">En marcha</span>
+      <h2>Descargas en marcha</h2>
+    </div>
+    <a href="{{ url_for('downloads_page') }}">Ver todas →</a>
+  </div>
+  <div class="active-grid">
+    {% for job in active %}
+    <a class="active-card" href="{{ url_for('downloads_page') }}">
+      <div class="active-card-head">
+        <strong>{{ job.name }}</strong>
+        <span>{{ job.phase|phase_label }}</span>
+      </div>
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+           aria-valuenow="{{ (job.progress * 100)|round(0)|int }}"
+           aria-label="Progreso de {{ job.name }}"><span style="width: {{ (job.progress * 100)|round(1) }}%"></span></div>
+      <div class="active-card-foot">
+        <span>{{ job.message }}</span>
+        {% if job.total %}<span>{{ job.downloaded|human_size }} / {{ job.total|human_size }}</span>{% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if movies %}
+<section class="row-section row-standard">
+  <div class="section-head">
+    <div class="section-heading">
+      <span class="section-kicker">Catálogo</span>
+      <h2>Películas populares</h2>
+    </div>
+    <a href="{{ url_for('catalog_page', kind='movie', catalog_id='top') }}">Ver todas →</a>
+  </div>
+  <div class="card-row">
+    {% for meta in movies %}{{ card(meta) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if classic_movies %}
+<section class="row-section row-collection">
+  <div class="section-head">
+    <div class="section-heading">
+      <span class="section-kicker">Colección · 1975</span>
+      <h2>Cine de 1975</h2>
+      <p class="section-note">Un año bisagra: autores incómodos, taquillazos y películas que todavía discuten entre ellas.</p>
+    </div>
+    <span class="section-mark" aria-hidden="true">1975</span>
+  </div>
+  <div class="card-row">
+    {% for meta in classic_movies %}{{ card(meta) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if hidden_gems %}
+<section class="row-section row-editorial">
+  <div class="section-head">
+    <div class="section-heading">
+      <span class="section-kicker">Selección editorial</span>
+      <h2>Joyas ocultas</h2>
+      <p class="section-note">Títulos con nota alta y menos ruido alrededor. Para cuando ya lo has visto casi todo.</p>
+    </div>
+    <a href="{{ url_for('collection_detail', slug='joyas-ocultas') }}">Abrir colección →</a>
+  </div>
+  <div class="card-row">
+    {% for meta in hidden_gems %}{{ card(meta) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if series %}
+<section class="row-section row-standard">
+  <div class="section-head">
+    <div class="section-heading">
+      <span class="section-kicker">Catálogo</span>
+      <h2>Series populares</h2>
+    </div>
+    <a href="{{ url_for('catalog_page', kind='series', catalog_id='top') }}">Ver todas →</a>
+  </div>
+  <div class="card-row">
+    {% for meta in series %}{{ card(meta) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if anime_series %}
+<section class="row-section row-editorial">
+  <div class="section-head">
+    <div class="section-heading">
+      <span class="section-kicker">Anime</span>
+      <h2>Anime imprescindible</h2>
+      <p class="section-note">Solo animación japonesa: las series más vistas y las joyas del género.</p>
+    </div>
+    <a href="{{ url_for('anime_page') }}">Ver todo →</a>
+  </div>
+  <div class="card-row">
+    {% for meta in anime_series %}{{ card(meta) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if acclaimed_movies %}
+<section class="row-section row-editorial">
+  <div class="section-head">
+    <div class="section-heading">
+      <span class="section-kicker">Selección editorial</span>
+      <h2>Películas mejor valoradas</h2>
+      <p class="section-note">El consenso, pero filtrado por VELORA.</p>
+    </div>
+    <a href="{{ url_for('catalog_page', kind='movie', catalog_id='imdbRating') }}">Ver todas →</a>
+  </div>
+  <div class="card-row">
+    {% for meta in acclaimed_movies %}{{ card(meta) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if acclaimed_series %}
+<section class="row-section row-editorial">
+  <div class="section-head">
+    <div class="section-heading">
+      <span class="section-kicker">Selección editorial</span>
+      <h2>Series mejor valoradas</h2>
+    </div>
+    <a href="{{ url_for('catalog_page', kind='series', catalog_id='imdbRating') }}">Ver todas →</a>
+  </div>
+  <div class="card-row">
+    {% for meta in acclaimed_series %}{{ card(meta) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if not movies and not series and not error %}
+<div class="empty-state">
+  <h2>No hay catálogo disponible</h2>
+  <p>Comprueba tu conexión a internet y recarga la página.</p>
+</div>
+{% endif %}
+
+{% endblock %}

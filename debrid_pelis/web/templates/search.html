@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% from "macros.html" import card %}
+{% block title %}{{ 'Búsqueda' if query else 'Catálogo' }} · VELORA{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">{% if query %}Búsqueda{% else %}Catálogo{% endif %}</span>
+    <h1>{% if query %}Resultados{% elif has_filters %}Selección filtrada{% else %}Explorar el catálogo{% endif %}</h1>
+    <p class="page-lede">
+      {% if query %}
+        Busca por título y afina con año, género, idioma, nota o duración.
+      {% elif has_filters %}
+        Una selección hecha con los filtros de VELORA.
+      {% else %}
+        Busca por título en castellano o en su idioma original. Los metadatos se resuelven con TMDB.
+      {% endif %}
+    </p>
+  </div>
+</div>
+
+<form class="search-form search-form-advanced" action="{{ url_for('search') }}" method="get" role="search">
+  <div class="search-form-main">
+    <label class="sr-only" for="catalog-search">Buscar en el catálogo</label>
+    <input id="catalog-search" type="search" name="q" value="{{ query }}"
+           placeholder="Título, saga, actor…" autofocus>
+    <label class="sr-only" for="catalog-type">Tipo de título</label>
+    <select id="catalog-type" name="type" aria-label="Tipo de título">
+      <option value="all" {{ 'selected' if kind == 'all' }}>Todo</option>
+      <option value="movie" {{ 'selected' if kind == 'movie' }}>Películas</option>
+      <option value="series" {{ 'selected' if kind == 'series' }}>Series</option>
+    </select>
+    <button class="btn primary" type="submit">Buscar</button>
+  </div>
+
+  <details class="advanced-search" {{ 'open' if has_filters }}>
+    <summary>Búsqueda avanzada <span class="summary-hint">año · género · idioma · nota</span></summary>
+    <div class="advanced-grid">
+      <label>Año desde
+        <input type="number" name="year_from" min="1900" max="2100" inputmode="numeric"
+               value="{{ filters['year_from'] or '' }}" placeholder="1950">
+      </label>
+      <label>Año hasta
+        <input type="number" name="year_to" min="1900" max="2100" inputmode="numeric"
+               value="{{ filters['year_to'] or '' }}" placeholder="1999">
+      </label>
+      <label>Género
+        <select name="genre">
+          <option value="">Cualquiera</option>
+          {% for genre in genre_options %}
+            <option value="{{ genre }}" {{ 'selected' if filters['genre'] == genre }}>{{ genre }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Idioma original
+        <select name="language">
+          <option value="">Cualquiera</option>
+          {% for code, label in [('es','Español'),('en','Inglés'),('fr','Francés'),('it','Italiano'),('de','Alemán'),('ja','Japonés'),('ko','Coreano')] %}
+            <option value="{{ code }}" {{ 'selected' if filters['language'] == code }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Nota mínima
+        <input type="number" name="min_rating" min="0" max="10" step="0.1" inputmode="decimal"
+               value="{{ filters['min_rating'] if filters['min_rating'] is not none else '' }}" placeholder="7.0">
+      </label>
+      <label>Duración máx. (min)
+        <input type="number" name="max_runtime" min="30" max="400" step="5" inputmode="numeric"
+               value="{{ filters['max_runtime'] or '' }}" placeholder="150">
+      </label>
+      <label>Ordenar por
+        <select name="sort">
+          <option value="popularity" {{ 'selected' if filters['sort'] == 'popularity' }}>Popularidad</option>
+          <option value="rating" {{ 'selected' if filters['sort'] == 'rating' }}>Mejor valoradas</option>
+          <option value="recent" {{ 'selected' if filters['sort'] == 'recent' }}>Más recientes</option>
+          <option value="oldest" {{ 'selected' if filters['sort'] == 'oldest' }}>Más antiguas</option>
+        </select>
+      </label>
+      <div class="advanced-actions">
+        <button class="btn primary small" type="submit">Aplicar filtros</button>
+        {% if has_filters or query %}
+          <a class="btn ghost small" href="{{ url_for('search') }}">Limpiar</a>
+        {% endif %}
+      </div>
+    </div>
+    {% if not has_tmdb %}
+      <p class="advanced-note">Los filtros avanzados necesitan una API key de TMDB en Ajustes.</p>
+    {% endif %}
+  </details>
+</form>
+
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+
+{% if active_filters %}
+<div class="filter-chips" aria-label="Filtros activos">
+  {% for filter in active_filters %}<span class="filter-chip">{{ filter }}</span>{% endfor %}
+</div>
+{% endif %}
+
+{% if query or has_filters %}
+  <div class="result-summary">
+    <span>
+      {% if query %}Resultados para “{{ query }}” · {% endif %}
+      {{ results|length }} títulos
+    </span>
+    <span class="muted">Metadatos: {{ metadata_source }}</span>
+  </div>
+{% endif %}
+
+{% if results %}
+<div class="poster-grid">
+  {% for meta in results %}{{ card(meta) }}{% endfor %}
+</div>
+{% if prev_page or next_page %}
+<nav class="pagination" aria-label="Paginación de resultados">
+  {% if prev_page %}
+    <a class="btn ghost" href="{{ url_for('search', q=query, type=kind, year_from=filters['year_from'], year_to=filters['year_to'], genre=filters['genre'], language=filters['language'], min_rating=filters['min_rating'], max_runtime=filters['max_runtime'], sort=filters['sort'], page=prev_page) }}">← Anterior</a>
+  {% else %}
+    <span></span>
+  {% endif %}
+  <span class="muted">Página {{ page }}{% if total_pages %} de {{ total_pages }}{% endif %}</span>
+  {% if next_page %}
+    <a class="btn ghost" href="{{ url_for('search', q=query, type=kind, year_from=filters['year_from'], year_to=filters['year_to'], genre=filters['genre'], language=filters['language'], min_rating=filters['min_rating'], max_runtime=filters['max_runtime'], sort=filters['sort'], page=next_page) }}">Siguiente →</a>
+  {% else %}
+    <span></span>
+  {% endif %}
+</nav>
+{% endif %}
+{% elif query or has_filters %}
+<div class="empty-state">
+  <h2>Sin resultados con estos filtros</h2>
+  <p>Prueba a quitar el año, el idioma o la nota mínima, o busca el título en su idioma original.</p>
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('search') }}">Limpiar búsqueda</a>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <h2>Empieza por un título</h2>
+  <p>Busca una película o serie para ver su ficha, temporadas y fuentes disponibles.</p>
+</div>
+{% endif %}
+{% endblock %}

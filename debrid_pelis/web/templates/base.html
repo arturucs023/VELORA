@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090a0d">
+  <title>{% block title %}VELORA{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ app_version }}">
+  <script>
+    (function () {
+      try {
+        var seen = sessionStorage.getItem("velora-intro-seen") === "1";
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (seen || reduce) document.documentElement.classList.add("intro-skip");
+      } catch (_error) {
+        document.documentElement.classList.add("intro-skip");
+      }
+    })();
+  </script>
+  <noscript><style>.cinema-intro { display: none !important; }</style></noscript>
+</head>
+<body
+  data-sources-url="{{ url_for('api_sources') }}"
+  data-downloads-url="{{ url_for('api_downloads') }}"
+  data-stream-url="{{ url_for('api_stream') }}"
+  data-play-url="{{ url_for('api_play') }}"
+  data-watchlist-url="{{ url_for('api_watchlist_update') }}"
+>
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="velora-gold" x1="10" y1="8" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#f7e4b5"/>
+        <stop offset=".42" stop-color="#d9b777"/>
+        <stop offset=".72" stop-color="#b98b4d"/>
+        <stop offset="1" stop-color="#8b6030"/>
+      </linearGradient>
+      <radialGradient id="velora-glow" cx=".28" cy=".2" r=".9">
+        <stop offset="0" stop-color="#f7e4b5" stop-opacity=".55"/>
+        <stop offset=".55" stop-color="#c6a46a" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#c6a46a" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+
+    <symbol id="icon-velora" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="27" fill="none" stroke="url(#velora-gold)" stroke-width="1.15" opacity=".42"/>
+      <g class="velora-orbit" fill="none" stroke="url(#velora-gold)" stroke-width="1.7" stroke-linecap="round">
+        <path d="M32 4.5v3.4M32 56.1v3.4M4.5 32h3.4M56.1 32h3.4"/>
+      </g>
+      <path d="M32 50.2c-4.9-9.6-11.8-18.7-22.3-27.8 9.6 2.9 16.8 8.8 22.3 18.1 5.5-9.3 12.7-15.2 22.3-18.1C43.8 31.5 36.9 40.6 32 50.2Z" fill="url(#velora-gold)"/>
+      <path d="M32 50.2c-2.5-4.8-5.5-9.2-9.1-13.3M32 50.2c2.5-4.8 5.5-9.2 9.1-13.3" fill="none" stroke="#0b0d12" stroke-width="1" stroke-linecap="round" opacity=".3"/>
+      <circle cx="32" cy="53.1" r="1.55" fill="url(#velora-gold)"/>
+      <circle cx="32" cy="32" r="13.5" fill="url(#velora-glow)" opacity=".55"/>
+    </symbol>
+
+    <symbol id="icon-search" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="10.2" cy="10.2" r="6.15"/>
+        <circle cx="10.2" cy="10.2" r="2.05"/>
+        <path d="M10.2 7.3v.8M13.1 10.2h-.8M10.2 13.1v-.8M7.3 10.2h.8"/>
+        <path d="m14.75 14.75 5.15 5.15"/>
+        <path d="M6.5 7.35c.78-1 1.88-1.72 3.1-2.02" opacity=".55"/>
+      </g>
+    </symbol>
+
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="M3 6h3.7M12.5 6H21" opacity=".62"/>
+        <path d="M3 12h9.1M17.1 12H21" opacity=".62"/>
+        <path d="M3 18h2.4M10.8 18H21" opacity=".62"/>
+        <circle cx="8.8" cy="6" r="2.25"/>
+        <circle cx="15.2" cy="12" r="2.25"/>
+        <circle cx="7.8" cy="18" r="2.25"/>
+        <circle cx="15.2" cy="12" r=".65" fill="currentColor" stroke="none"/>
+      </g>
+    </symbol>
+
+    <symbol id="icon-menu" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <path d="M4 6.35h16"/>
+        <path d="M4 12h10.4"/>
+        <path d="M4 17.65h16"/>
+        <circle cx="18.15" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+      </g>
+    </symbol>
+
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <path d="M5.6 5.6 18.4 18.4M18.4 5.6 5.6 18.4"/>
+        <circle cx="12" cy="12" r="2.15"/>
+      </g>
+    </symbol>
+
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5"/>
+        <path d="m11 6-6 6 6 6"/>
+        <circle cx="16.4" cy="12" r="1.05" fill="currentColor" stroke="none"/>
+      </g>
+    </symbol>
+
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"/>
+        <path d="m13 6 6 6-6 6"/>
+        <circle cx="7.6" cy="12" r="1.05" fill="currentColor" stroke="none"/>
+      </g>
+    </symbol>
+
+    <symbol id="icon-play" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.55" fill="none" stroke="currentColor" stroke-width="1.35" opacity=".32"/>
+      <path d="M9.1 6.55v10.9L18.25 12z" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="icon-download" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4.2v9.1"/>
+        <path d="m8.1 9.9 3.9 3.9 3.9-3.9"/>
+        <path d="M5 18.9h14"/>
+        <path d="M5 4.8h2.15M16.85 4.8H19" opacity=".45"/>
+      </g>
+    </symbol>
+
+    <symbol id="icon-bookmark" viewBox="0 0 24 24">
+      <path d="M6.2 4.5h11.6v16.2L12 16.4l-5.8 4.3z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="icon-clock" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
+        <circle cx="12" cy="12" r="8.3"/>
+        <path d="M12 7.6v4.9l3.2 2"/>
+      </g>
+    </symbol>
+
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8.3" opacity=".45"/>
+        <path d="m7.9 12.2 2.8 2.8 5.5-6"/>
+      </g>
+    </symbol>
+
+    <symbol id="icon-trailer" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round">
+        <rect x="3.5" y="5.2" width="17" height="13.6" rx="2"/>
+        <path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/>
+        <path d="M7.1 18.8 9 21M16.9 18.8 15 21" opacity=".6"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <div class="cinema-intro" id="cinema-intro" aria-hidden="true">
+    <div class="cinema-intro-inner">
+      <span class="intro-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><use href="#icon-velora"></use></svg>
+      </span>
+      <span class="intro-word">VEL<span>ORA</span></span>
+      <span class="intro-line" aria-hidden="true"></span>
+      <span class="intro-tagline">Tu cinema privado</span>
+    </div>
+  </div>
+
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('home') }}" aria-label="VELORA, inicio">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <use href="#icon-velora"></use>
+        </svg>
+        <span class="brand-word">VEL<span class="brand-accent">ORA</span></span>
+      </a>
+
+      <nav class="main-nav" id="primary-nav" aria-label="Navegación principal">
+        <a class="{{ 'active' if request.endpoint == 'home' else '' }}" href="{{ url_for('home') }}"
+           {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Inicio</a>
+        <a class="{{ 'active' if request.endpoint in ('search', 'catalog_page', 'title_detail') else '' }}" href="{{ url_for('catalog_page', kind='movie', catalog_id='top') }}"
+           {% if request.endpoint in ('search', 'catalog_page', 'title_detail') %}aria-current="page"{% endif %}>Catálogo</a>
+        <a class="{{ 'active' if request.endpoint == 'anime_page' else '' }}" href="{{ url_for('anime_page') }}"
+           {% if request.endpoint == 'anime_page' %}aria-current="page"{% endif %}>Anime</a>
+        <a class="{{ 'active' if request.endpoint in ('collections_page', 'collection_detail') else '' }}" href="{{ url_for('collections_page') }}"
+           {% if request.endpoint in ('collections_page', 'collection_detail') %}aria-current="page"{% endif %}>Colecciones</a>
+        <a class="{{ 'active' if request.endpoint in ('library_page', 'library_item_page') else '' }}" href="{{ url_for('library_page') }}"
+           {% if request.endpoint in ('library_page', 'library_item_page') %}aria-current="page"{% endif %}>Biblioteca</a>
+        <a class="{{ 'active' if request.endpoint == 'downloads_page' else '' }}" href="{{ url_for('downloads_page') }}"
+           {% if request.endpoint == 'downloads_page' %}aria-current="page"{% endif %}>Descargas</a>
+        <a class="{{ 'active' if request.endpoint == 'cloud_page' else '' }}" href="{{ url_for('cloud_page') }}"
+           {% if request.endpoint == 'cloud_page' %}aria-current="page"{% endif %}>Nube</a>
+        <a class="{{ 'active' if request.endpoint == 'archive_page' else '' }}" href="{{ url_for('archive_page') }}"
+           {% if request.endpoint == 'archive_page' %}aria-current="page"{% endif %}>Archivo</a>
+        <a class="mobile-only {{ 'active' if request.endpoint == 'settings_page' else '' }}" href="{{ url_for('settings_page') }}">Ajustes</a>
+      </nav>
+
+      <div class="header-actions">
+        <form class="quick-search" action="{{ url_for('search') }}" method="get" role="search">
+          <label class="sr-only" for="header-search">Buscar películas o series</label>
+          <input id="header-search" type="search" name="q" value="{{ request.args.get('q', '') }}"
+                 placeholder="Buscar en el catálogo…" autocomplete="off">
+          <button type="submit" aria-label="Buscar">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#icon-search"></use>
+            </svg>
+          </button>
+        </form>
+
+        <a class="icon-link mobile-search" href="{{ url_for('search') }}" aria-label="Buscar" title="Buscar">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-search"></use>
+          </svg>
+        </a>
+
+        <a class="icon-link {{ 'active' if request.endpoint == 'settings_page' else '' }}"
+           href="{{ url_for('settings_page') }}" aria-label="Ajustes" title="Ajustes">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-settings"></use>
+          </svg>
+        </a>
+
+        <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="primary-nav">
+          <svg class="menu-icon menu-icon-open" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-menu"></use>
+          </svg>
+          <svg class="menu-icon menu-icon-close" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-close"></use>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page" id="contenido">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>VELORA · AllDebrid · {{ metadata_credit }} · addons de Stremio</span>
+      <span>Uso local · v{{ app_version }}</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <div id="player-modal" class="modal player-modal" hidden>
+    <div class="modal-backdrop" data-close-player></div>
+    <section class="modal-card player-card" role="dialog" aria-modal="true" aria-labelledby="player-title">
+      <header class="modal-head player-head">
+        <div>
+          <span class="eyebrow">Reproductor</span>
+          <h2 id="player-title">Reproducción</h2>
+          <p class="modal-lede" id="player-meta"></p>
+        </div>
+        <button class="icon-button" type="button" data-close-player aria-label="Cerrar reproductor">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-close"></use>
+          </svg>
+        </button>
+      </header>
+      <div class="player-stage">
+        <iframe
+          id="app-player-frame"
+          title="Reproductor VELORA"
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+        <div class="player-status" id="player-status" role="status" hidden></div>
+      </div>
+      <footer class="player-actions">
+        <button class="btn ghost small" id="player-vlc" type="button">Abrir en VLC</button>
+        <span class="muted" id="player-hint">Si el formato no es compatible con el navegador, usa VLC o Descargar.</span>
+        <button class="btn primary small" type="button" data-close-player>Cerrar</button>
+      </footer>
+    </section>
+  </div>
+
+  <div id="sources-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="sources-title" aria-describedby="sources-description">
+      <header class="modal-head">
+        <div>
+          <span class="eyebrow">Fuentes disponibles</span>
+          <h2 id="sources-title">Fuentes</h2>
+          <p class="modal-lede" id="sources-description">Solo fuentes en castellano [ESP], inglés [ENG] o VOSE (anime subtitulado). <strong>Online</strong> es HLS/MP4 directo; <strong>Host</strong> es 1fichier u otro servidor vía AllDebrid; <strong>Torrent</strong> también se prepara en AllDebrid.</p>
+          <button class="btn ghost small sources-exhaustive" id="sources-exhaustive" type="button">
+            Búsqueda extensa <span class="muted">(hasta 30 s)</span>
+          </button>
+        </div>
+        <button class="icon-button" type="button" data-close-modal aria-label="Cerrar fuentes">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-close"></use>
+          </svg>
+        </button>
+      </header>
+      <div class="sources-toolbar" id="sources-toolbar" hidden>
+        <label class="select-label">Idioma
+          <select id="filter-language">
+            <option value="">Todos</option>
+            <option value="es">Castellano [ESP]</option>
+            <option value="en">Inglés [ENG]</option>
+            <option value="vose">VOSE (subtítulos)</option>
+          </select>
+        </label>
+        <label class="select-label">Proveedor
+          <select id="filter-provider">
+            <option value="">Todos</option>
+          </select>
+        </label>
+        <label class="select-label">Calidad
+          <select id="filter-quality">
+            <option value="">Todas</option>
+            <option value="2160p">4K / 2160p</option>
+            <option value="1080p">1080p</option>
+            <option value="720p">720p</option>
+            <option value="480p">480p</option>
+          </select>
+        </label>
+        <span class="muted" id="sources-count" role="status" aria-live="polite"></span>
+      </div>
+      <div class="sources-body" id="sources-body" aria-busy="false"></div>
+      <div class="stream-status" id="stream-status" role="status" hidden></div>
+    </section>
+  </div>
+
+  <script src="{{ url_for('static', filename='hls.min.js') }}?v={{ app_version }}" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}?v={{ app_version }}" defer></script>
+</body>
+</html>

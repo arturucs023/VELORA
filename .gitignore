@@ -1,0 +1,35 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Secretos y configuración local
+.env
+.env.*
+config.json
+*config.local.json
+*cookie*.json
+cookies*.json
+*.key
+*.pem
+
+# Datos voluminosos o de terceros que no deben publicarse
+debrid_pelis/palantirBD/
+vlc-*.exe
+*.exe
+*.msi
+*.db
+*.sqlite
+*.sqlite3
+*.part
+resume.bin
+*.log
+*.zip
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "macros.html" import card %}
+{% block title %}{{ collection.title }} · VELORA{% endblock %}
+{% block content %}
+<section class="collection-hero tone-{{ collection.tone }}">
+  <div class="collection-hero-inner">
+    <a class="back-link" href="{{ url_for('collections_page') }}">← Todas las colecciones</a>
+    <span class="eyebrow">{{ collection.kicker }}</span>
+    <h1>{{ collection.title }}</h1>
+    <p class="page-lede">{{ collection.description }}</p>
+    <div class="collection-hero-meta">
+      <span>{{ 'Películas' if collection.kind == 'movie' else 'Series' }}</span>
+      {% if total_pages %}<span class="dot">Página {{ page }} de {{ total_pages }}</span>{% endif %}
+    </div>
+  </div>
+</section>
+
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+
+{% if items %}
+  <div class="poster-grid collection-poster-grid">
+    {% for meta in items %}{{ card(meta) }}{% endfor %}
+  </div>
+  {% if prev_page or next_page %}
+  <nav class="pagination" aria-label="Paginación de la colección">
+    {% if prev_page %}
+      <a class="btn ghost" href="{{ url_for('collection_detail', slug=collection.slug, page=prev_page) }}">← Anterior</a>
+    {% else %}
+      <span></span>
+    {% endif %}
+    <span class="muted">Página {{ page }}{% if total_pages %} de {{ total_pages }}{% endif %}</span>
+    {% if next_page %}
+      <a class="btn ghost" href="{{ url_for('collection_detail', slug=collection.slug, page=next_page) }}">Siguiente →</a>
+    {% else %}
+      <span></span>
+    {% endif %}
+  </nav>
+  {% endif %}
+{% elif not error %}
+  <div class="empty-state">
+    <h2>Esta colección está tomando forma</h2>
+    <p>TMDB no devolvió títulos con estos criterios. Prueba otra colección o vuelve más tarde.</p>
+  </div>
+{% endif %}
+{% endblock %}

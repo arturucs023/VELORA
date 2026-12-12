@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "macros.html" import card %}
+{% block title %}{{ title }} · VELORA{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Catálogo</span>
+    <h1>{{ title }}</h1>
+    <p class="page-lede">{{ lede }}</p>
+  </div>
+</div>
+
+<nav class="catalog-tabs" aria-label="Cambiar catálogo">
+  <a class="{{ 'active' if kind == 'movie' else '' }}"
+     href="{{ url_for('catalog_page', kind='movie', catalog_id=catalog_id) }}">Películas</a>
+  <a class="{{ 'active' if kind == 'series' else '' }}"
+     href="{{ url_for('catalog_page', kind='series', catalog_id=catalog_id) }}">Series</a>
+  <span class="catalog-tabs-spacer"></span>
+  <a class="catalog-tabs-secondary {{ 'active' if catalog_id == 'top' else '' }}"
+     href="{{ url_for('catalog_page', kind=kind, catalog_id='top') }}">Populares</a>
+  <a class="catalog-tabs-secondary {{ 'active' if catalog_id == 'imdbRating' else '' }}"
+     href="{{ url_for('catalog_page', kind=kind, catalog_id='imdbRating') }}">Mejor valoradas</a>
+</nav>
+
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+
+{% if items %}
+<div class="poster-grid">
+  {% for meta in items %}{{ card(meta) }}{% endfor %}
+</div>
+{% if prev_page or next_page %}
+<nav class="pagination" aria-label="Paginación del catálogo">
+  {% if prev_page %}
+    <a class="btn ghost" href="{{ url_for('catalog_page', kind=kind, catalog_id=catalog_id, page=prev_page) }}">← Anterior</a>
+  {% else %}
+    <span></span>
+  {% endif %}
+  <span class="muted">Página {{ page }}{% if total_pages %} de {{ total_pages }}{% endif %}</span>
+  {% if next_page %}
+    <a class="btn ghost" href="{{ url_for('catalog_page', kind=kind, catalog_id=catalog_id, page=next_page) }}">Siguiente →</a>
+  {% else %}
+    <span></span>
+  {% endif %}
+</nav>
+{% endif %}
+{% elif not error %}
+<div class="empty-state">
+  <h2>Sin títulos disponibles</h2>
+  <p>El catálogo no devolvió resultados en este momento. Inténtalo de nuevo más tarde.</p>
+</div>
+{% endif %}
+{% endblock %}

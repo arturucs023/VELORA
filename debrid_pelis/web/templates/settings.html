@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Ajustes · VELORA{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Configuración</span>
+    <h1>Ajustes</h1>
+  </div>
+</div>
+
+{% if request.args.get('saved') %}<div class="alert success">Ajustes guardados.</div>{% endif %}
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+
+<div class="settings-grid">
+  <section class="panel">
+    <h2>AllDebrid</h2>
+    {% if account %}
+      <div class="account-line"><span>Usuario</span><strong>{{ account.username }}</strong></div>
+      <div class="account-line"><span>Premium</span><strong>{{ 'Sí' if account.isPremium else 'No' }}{% if account.isPremium and account.premiumUntil %} · hasta {{ account.premiumUntil|timestamp }}{% endif %}</strong></div>
+      {% if account.limitedHostersQuotas %}
+        <div class="account-line"><span>Cuotas</span><strong>{{ account.limitedHostersQuotas|length }} hosts con límite</strong></div>
+      {% endif %}
+    {% elif account_error %}
+      <div class="alert error">{{ account_error }}</div>
+    {% else %}
+      <p class="muted">Sin API key configurada.</p>
+    {% endif %}
+    <p class="muted small">
+      API key: {% if api_key_source == 'env' %}definida por la variable de entorno <code>ALLDEBRID_API_KEY</code>{% elif api_key_source == 'config' %}guardada en el archivo de configuración{% else %}no configurada{% endif %}.
+    </p>
+    <p class="muted small">Puedes generar una en <a href="https://alldebrid.com/apikeys" target="_blank" rel="noreferrer">alldebrid.com/apikeys</a>. También funciona <code>debrid-pelis login</code> en la consola.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Reproductor</h2>
+    <p class="muted small">Actual: {{ player_description }}</p>
+    <p class="muted small">Para MKV/AVI y enlaces de AllDebrid lo más fiable es VLC. Si no lo detecta, indica la ruta completa a <code>vlc.exe</code>. Puedes descargarlo en <a href="https://www.videolan.org/vlc/" target="_blank" rel="noreferrer">videolan.org/vlc</a>.</p>
+  </section>
+</div>
+
+<form method="post" action="{{ url_for('settings_save') }}" class="settings-form">
+  <section class="panel">
+    <h2>Metadatos en castellano</h2>
+    <p class="muted small">
+      Estado: {% if tmdb_key_source == 'env' %}<strong>TMDB</strong> vía variable de entorno{% elif tmdb_key_source == 'config' %}<strong>TMDB</strong> configurado{% else %}<strong>Wikidata / Wikipedia</strong> (sin key){% endif %}.
+    </p>
+    <label>
+      API key de TMDB (opcional)
+      <input type="password" name="tmdb_api_key" autocomplete="off" placeholder="Pega aquí tu API key de TMDB">
+    </label>
+    <label class="check">
+      <input type="checkbox" name="clear_tmdb_key"> Borrar la API key de TMDB
+    </label>
+    <p class="muted small">
+      Sin key, la app ya traduce títulos, sinopsis y búsqueda con Wikidata y Wikipedia. Con una key gratuita de
+      <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer">TMDB</a>
+      también se ponen en castellano los episodios, el reparto y los pósteres de las fichas.
+    </p>
+    {% if tmdb_key_source == 'env' %}
+      <p class="muted small">La variable de entorno <code>TMDB_API_KEY</code> tiene prioridad.</p>
+    {% endif %}
+    <p class="muted small">Este producto usa la API de TMDB, pero no está avalado ni certificado por TMDB.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Carpetas</h2>
+    <label>
+      Carpeta de descargas
+      <input type="text" name="download_dir" value="{{ download_dir }}">
+    </label>
+    <label>
+      Carpetas de la biblioteca
+      <textarea name="library_dirs" rows="4" placeholder="Una carpeta por línea">{{ library_dirs_text }}</textarea>
+    </label>
+    <p class="muted small">Si lo dejas vacío se usa la carpeta de descargas. Se pueden añadir varias carpetas, una por línea.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Fuentes</h2>
+    <label>
+      Addons de Stremio
+      <textarea name="stremio_addons" rows="4" placeholder="https://torrentio.strem.fun/">{{ addons_text }}</textarea>
+    </label>
+    <p class="muted small">Se consulta <code>/stream/...</code> de cada addon. Torrentio funciona sin configuración. Puedes pegar la URL base o su <code>manifest.json</code>; para opciones de Torrentio, usa la URL configurada que te da su web.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Reproducción</h2>
+    <div class="two-cols">
+      <label>
+        Reproductor
+        <select name="player">
+          <option value="auto" {{ 'selected' if player.player == 'auto' }}>Automático (VLC, luego mpv)</option>
+          <option value="vlc" {{ 'selected' if player.player == 'vlc' }}>VLC</option>
+          <option value="mpv" {{ 'selected' if player.player == 'mpv' }}>mpv</option>
+          <option value="system" {{ 'selected' if player.player == 'system' }}>Reproductor del sistema</option>
+        </select>
+      </label>
+      <label>
+        Ruta de VLC (opcional)
+        <input type="text" name="vlc_path" value="{{ player.vlc_path }}" placeholder="C:\Program Files\VideoLAN\VLC\vlc.exe">
+      </label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>API key</h2>
+    <label>
+      Nueva API key (dejar vacío para no cambiarla)
+      <input type="password" name="api_key" autocomplete="off" placeholder="Pega aquí una API key nueva">
+    </label>
+    <label class="check">
+      <input type="checkbox" name="clear_api_key"> Borrar la API key guardada
+    </label>
+    {% if api_key_source == 'env' %}
+      <p class="muted small">La variable de entorno <code>ALLDEBRID_API_KEY</code> tiene prioridad; los cambios aquí no la sobrescriben.</p>
+    {% endif %}
+  </section>
+
+  <div class="form-actions">
+    <button class="btn primary" type="submit">Guardar ajustes</button>
+  </div>
+</form>
+
+<section class="panel paths-panel">
+  <h2>Rutas</h2>
+  <div class="account-line"><span>Config</span><code>{{ config_path }}</code></div>
+  <div class="account-line"><span>Trabajos</span><code>{{ jobs_path }}</code></div>
+  <div class="account-line"><span>Versión</span><strong>{{ version }}</strong></div>
+</section>
+{% endblock %}

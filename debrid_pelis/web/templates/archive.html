@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "macros.html" import card %}
+{% block title %}Archivo Palantir · VELORA{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Catálogo histórico</span>
+    <h1>Archivo Palantir</h1>
+    <p class="page-lede">
+      {{ "{:,}".format(count).replace(",", ".") }} títulos recuperados de la base Moria:
+      29.991 películas y 9.042 series. Los enlaces originales de 1fichier están muertos;
+      el archivo sirve para descubrir el título y buscar fuentes nuevas.
+    </p>
+  </div>
+</div>
+
+{% if error %}
+  <div class="alert error">{{ error }}</div>
+{% endif %}
+
+<div class="catalog-toolbar archive-toolbar">
+  <form class="search-form" action="{{ url_for('archive_page') }}" method="get" role="search">
+    <label class="sr-only" for="archive-search">Buscar en el archivo Palantir</label>
+    <input id="archive-search" type="search" name="q" value="{{ query }}"
+           placeholder="Título en castellano…" autofocus>
+    <label class="sr-only" for="archive-type">Tipo</label>
+    <select id="archive-type" name="type" aria-label="Tipo">
+      <option value="all" {{ 'selected' if kind == 'all' }}>Todo</option>
+      <option value="movie" {{ 'selected' if kind == 'movie' }}>Películas</option>
+      <option value="series" {{ 'selected' if kind == 'series' }}>Series</option>
+    </select>
+    <label class="sr-only" for="archive-category">Categoría</label>
+    <select id="archive-category" name="category" aria-label="Categoría">
+      <option value="">Todas las categorías</option>
+      {% for item in categories %}
+        <option value="{{ item.name }}" {{ 'selected' if category == item.name }}>{{ item.name }} ({{ item.count }})</option>
+      {% endfor %}
+    </select>
+    <label class="sr-only" for="archive-sort">Orden</label>
+    <select id="archive-sort" name="sort" aria-label="Orden">
+      <option value="classic" {{ 'selected' if sort == 'classic' }}>Clásicos (hasta 2005)</option>
+      <option value="rating" {{ 'selected' if sort == 'rating' }}>Mejor valoradas</option>
+      <option value="updated" {{ 'selected' if sort == 'updated' }}>Actualizadas</option>
+      <option value="year" {{ 'selected' if sort == 'year' }}>Más recientes</option>
+      <option value="title" {{ 'selected' if sort == 'title' }}>Título A-Z</option>
+    </select>
+    <button class="btn primary" type="submit">Buscar</button>
+  </form>
+  {% if query or (category and category != 'Película') %}
+    <a class="btn ghost" href="{{ url_for('archive_page') }}">Limpiar</a>
+  {% endif %}
+</div>
+
+{% if items %}
+  <div class="result-summary">
+    <span>
+      {% if query %}Resultados para “{{ query }}” · {% endif %}
+      {{ total }} títulos
+    </span>
+    <span class="muted">Metadatos: Archivo Palantir</span>
+  </div>
+  <div class="poster-grid">
+    {% for meta in items %}{{ card(meta) }}{% endfor %}
+  </div>
+  {% if prev_page or next_page %}
+  <nav class="pagination" aria-label="Paginación del archivo">
+    {% if prev_page %}
+      <a class="btn ghost" href="{{ url_for('archive_page', q=query, type=kind, category=category, sort=sort, page=prev_page) }}">← Anterior</a>
+    {% else %}
+      <span></span>
+    {% endif %}
+    <span class="muted">Página {{ page }} de {{ total_pages }}</span>
+    {% if next_page %}
+      <a class="btn ghost" href="{{ url_for('archive_page', q=query, type=kind, category=category, sort=sort, page=next_page) }}">Siguiente →</a>
+    {% else %}
+      <span></span>
+    {% endif %}
+  </nav>
+  {% endif %}
+{% else %}
+  <div class="empty-state">
+    <h2>Sin resultados en el archivo</h2>
+    <p>Prueba otro título o quita los filtros. El archivo usa los títulos en castellano de Palantir.</p>
+  </div>
+{% endif %}
+{% endblock %}

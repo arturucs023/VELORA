@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} · Biblioteca · VELORA{% endblock %}
+{% block content %}
+<section class="detail-hero" style="--hero-image: url('{{ (meta.background if meta else item.background) or (meta.poster if meta else item.poster) or '' }}')">
+  <div class="hero-shade"></div>
+  <div class="detail-wrap">
+    <div class="detail-poster">
+      {% if meta and meta.poster %}
+        <img src="{{ meta.poster }}" alt="{{ item.title }}">
+      {% elif item.poster %}
+        <img src="{{ item.poster }}" alt="{{ item.title }}">
+      {% else %}
+        <div class="poster-fallback">{{ item.title[:1]|upper }}</div>
+      {% endif %}
+    </div>
+    <div class="detail-info">
+      <span class="eyebrow">{{ kind_label(item.kind) }} · Biblioteca local</span>
+      <h1>{{ meta.name if meta else item.title }}</h1>
+      {% if meta and meta.original_name and meta.original_name != meta.name %}
+        <p class="original-title">Título original: {{ meta.original_name }}</p>
+      {% endif %}
+      <div class="hero-meta">
+        {% if item.year %}<span>{{ item.year }}</span>{% endif %}
+        {% if item.rating %}<span class="dot">{{ meta.rating_source if meta and meta.rating_source else 'IMDb' }} {{ item.rating }}</span>{% endif %}
+        {% if item.kind == 'series' %}<span class="dot">{{ item.episode_count }} episodios</span>{% endif %}
+        {% if meta and meta.genres %}<span class="dot">{{ meta.genres[:3]|genres_text }}</span>{% endif %}
+      </div>
+      {% if meta and meta.description %}
+        <p class="detail-description">{{ meta.description }}</p>
+      {% elif item.description %}
+        <p class="detail-description">{{ item.description }}</p>
+      {% endif %}
+      {% if meta and meta.description_source %}
+        <p class="meta-source">
+          {% if meta.description_url %}
+            <a href="{{ meta.description_url }}" target="_blank" rel="noreferrer">Sinopsis en español: {{ meta.description_source }}</a>
+          {% else %}
+            Sinopsis en castellano: {{ meta.description_source }}
+          {% endif %}
+        </p>
+      {% endif %}
+
+      <div class="actions">
+        {% if meta %}
+          <a class="btn ghost" href="{{ url_for('title_detail', kind=item.kind, imdb_id=item.imdb_id) }}">Ficha en catálogo</a>
+        {% endif %}
+        {% if item.kind == 'movie' and item.imdb_id %}
+          <button class="btn primary js-sources" type="button"
+            data-type="movie" data-id="{{ item.imdb_id }}" data-title="{{ item.title }}"
+            data-poster="{{ item.poster or '' }}" data-year="{{ item.year or '' }}">Buscar más fuentes</button>
+        {% endif %}
+      </div>
+
+      {% if not item.imdb_id %}
+        <div class="notice">No se pudo identificar este título en el catálogo. Se reproduce igualmente, pero no hay búsqueda automática de fuentes.</div>
+      {% elif not has_alldebrid %}
+        <div class="notice">Configura AllDebrid en <a href="{{ url_for('settings_page') }}">Ajustes</a> para descargar o reproducir desde fuentes.</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% if item.kind == 'movie' %}
+<section class="files-section">
+  <div class="section-head"><h2>Archivos</h2><span class="muted">{{ item.files|length }}</span></div>
+  <div class="file-list">
+    {% for media in item.files %}
+    <div class="file-row">
+      <div class="file-icon">▶</div>
+      <div class="file-info">
+        <strong>{{ media.name }}</strong>
+        <span>{{ media.size|human_size }}{% if media.year %} · {{ media.year }}{% endif %}</span>
+      </div>
+      <button class="btn small primary js-play" type="button" data-path="{{ media.path }}">Reproducir</button>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<section class="episodes-section">
+  <div class="section-head"><h2>Temporadas y episodios</h2><span class="muted">{{ item.episode_count }} episodios</span></div>
+  {% for season, episodes in item.seasons.items() %}
+  <div class="season-block">
+    <h3>Temporada {{ season }}</h3>
+    <div class="file-list">
+      {% for media in episodes %}
+      <div class="file-row">
+        <div class="episode-badge">T{{ '%02d'|format(media.season) }}E{{ '%02d'|format(media.episode) }}</div>
+        <div class="file-info">
+          <strong>{{ media.name }}</strong>
+          <span>{{ media.size|human_size }}</span>
+        </div>
+        <div class="file-actions">
+          <button class="btn small ghost js-play" type="button" data-path="{{ media.path }}">Reproducir</button>
+          {% if item.imdb_id %}
+          <button class="btn small primary js-sources" type="button"
+            data-type="series" data-id="{{ item.imdb_id }}"
+            data-season="{{ media.season }}" data-episode="{{ media.episode }}"
+            data-title="{{ item.title }} · T{{ '%02d'|format(media.season) }}E{{ '%02d'|format(media.episode) }}"
+            data-poster="{{ item.poster or '' }}" data-year="{{ item.year or '' }}">
+            Fuentes
+          </button>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

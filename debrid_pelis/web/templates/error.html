@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Error · VELORA{% endblock %}
+{% block content %}
+<div class="empty-state">
+  <h1>Algo no ha ido bien</h1>
+  <p>{{ message }}</p>
+  <div class="actions center">
+    <a class="btn primary" href="{{ url_for('home') }}">Volver al inicio</a>
+  </div>
+</div>
+{% endblock %}

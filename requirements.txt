@@ -1,0 +1,6 @@
+requests>=2.31,<3
+Flask>=3.0,<4
+curl_cffi>=0.17,<1
+yt-dlp>=2025.1,<2027
+PySocks>=1.7,<2
+imageio-ffmpeg>=0.6,<1

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Colecciones · VELORA{% endblock %}
+{% block content %}
+<div class="page-head collections-head">
+  <div>
+    <span class="eyebrow">Curaduría VELORA</span>
+    <h1>Colecciones</h1>
+    <p class="page-lede">
+      No todo el cine cabe en una fila. Décadas, autores, géneros y estados de ánimo
+      para entrar por una puerta distinta.
+    </p>
+  </div>
+  <span class="collections-count">{{ collections|length }} selecciones</span>
+</div>
+
+{% if not has_tmdb %}
+  <div class="notice">Configura una API key de TMDB en <a href="{{ url_for('settings_page') }}">Ajustes</a> para abrir las colecciones.</div>
+{% endif %}
+
+<div class="collection-grid">
+  {% for collection in collections %}
+  <a class="collection-card tone-{{ collection.tone }}" href="{{ url_for('collection_detail', slug=collection.slug) }}">
+    <div class="collection-card-top">
+      <span class="collection-kicker">{{ collection.kicker }}</span>
+      <span class="collection-index">{{ '%02d'|format(loop.index) }}</span>
+    </div>
+    <div class="collection-glyph" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+    <h2>{{ collection.title }}</h2>
+    <p>{{ collection.description }}</p>
+    <span class="collection-cta">Explorar selección <span aria-hidden="true">→</span></span>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

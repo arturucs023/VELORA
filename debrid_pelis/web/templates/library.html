@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "macros.html" import card, library_card %}
+{% block title %}Biblioteca · VELORA{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Tu colección</span>
+    <h1>Biblioteca</h1>
+    <p class="muted">
+      {{ total }} títulos locales · {{ movies|length }} películas · {{ series|length }} series
+      · {{ watch_counts.guardada }} guardadas · {{ watch_counts.pendiente }} pendientes · {{ watch_counts.vista }} vistas
+    </p>
+  </div>
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('library_page', refresh=1) }}">Actualizar</a>
+    <a class="btn ghost" href="{{ url_for('settings_page') }}">Carpetas</a>
+  </div>
+</div>
+
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+
+<div class="library-toolbar">
+  <label class="library-filter">
+    <span class="sr-only">Filtrar biblioteca</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"></use></svg>
+    <input id="library-filter" type="search" placeholder="Filtrar por título…" autocomplete="off">
+  </label>
+</div>
+
+{% if watch_counts.guardada or watch_counts.pendiente or watch_counts.vista %}
+<section class="watchlist-section">
+  <div class="section-head">
+    <div class="section-heading">
+      <span class="section-kicker">Mi lista</span>
+      <h2>Lo que quieres ver</h2>
+      <p class="section-note">Guardadas, pendientes y vistas. Se mantiene en este equipo.</p>
+    </div>
+  </div>
+  <div class="watch-tabs" role="tablist" aria-label="Estados de mi lista">
+    {% for status, label in [('guardada', 'Guardadas'), ('pendiente', 'Pendientes'), ('vista', 'Vistas')] %}
+      <button class="watch-tab {{ 'active' if loop.first else '' }}" type="button"
+              role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}"
+              data-watch-tab="{{ status }}">
+        {{ label }} <span>{{ watch_counts[status] }}</span>
+      </button>
+    {% endfor %}
+  </div>
+  {% for status, label in [('guardada', 'Guardadas'), ('pendiente', 'Pendientes'), ('vista', 'Vistas')] %}
+  <div class="watch-panel" data-watch-panel="{{ status }}" {% if not loop.first %}hidden{% endif %}>
+    {% if watch_groups[status] %}
+      <div class="poster-grid watch-grid">
+        {% for item in watch_groups[status] %}{{ card(item) }}{% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-inline">Todavía no hay títulos en «{{ label }}».</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if not total %}
+<div class="empty-state">
+  <h2>La biblioteca local está vacía</h2>
+  <p>Descarga algo desde el catálogo o añade una carpeta con películas en <a href="{{ url_for('settings_page') }}">Ajustes</a>.</p>
+  <p class="muted">Carpetas: {% for folder in folders %}<code>{{ folder }}</code>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+</div>
+{% endif %}
+
+{% if movies %}
+<section class="row-section">
+  <div class="section-head"><div class="section-heading"><span class="section-kicker">Archivos locales</span><h2>Películas</h2></div><span class="muted">{{ movies|length }}</span></div>
+  <div class="poster-grid" data-library-grid>
+    {% for item in movies %}{{ library_card(item) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if series %}
+<section class="row-section">
+  <div class="section-head"><div class="section-heading"><span class="section-kicker">Archivos locales</span><h2>Series</h2></div><span class="muted">{{ series|length }}</span></div>
+  <div class="poster-grid" data-library-grid>
+    {% for item in series %}{{ library_card(item) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

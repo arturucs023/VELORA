@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Nube AllDebrid · VELORA{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Sin torrents</span>
+    <h1>Nube de AllDebrid</h1>
+    <p class="page-lede">
+      Enlaces guardados y recientes de tu cuenta. AllDebrid desbloquea el host y VLC reproduce el enlace directo;
+      no hay que esperar a que se descargue un torrent.
+    </p>
+  </div>
+  <div class="actions">
+    <a class="btn ghost" href="https://alldebrid.com/links/" target="_blank" rel="noreferrer">Abrir AllDebrid</a>
+  </div>
+</div>
+
+{% if not has_alldebrid %}
+  <div class="alert error">Configura AllDebrid en <a href="{{ url_for('settings_page') }}">Ajustes</a> para ver tu nube.</div>
+{% endif %}
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+
+<div class="stream-status" id="cloud-status" role="status" hidden></div>
+
+<form class="add-form" id="cloud-save-form">
+  <label class="cloud-save-field">
+    Guardar un enlace en AllDebrid
+    <input type="text" name="link" placeholder="https://1fichier.com/?...  o  https://mega.nz/...">
+  </label>
+  <button class="btn primary" type="submit">Guardar enlace</button>
+</form>
+
+<section class="cloud-section">
+  <div class="section-head">
+    <h2>Enlaces guardados</h2>
+    <span class="muted">{{ saved|length }}</span>
+  </div>
+  {% if saved %}
+    <div class="cloud-list">
+      {% for item in saved %}
+        <article class="cloud-card">
+          <div class="cloud-host">{{ item.host or "?" }}</div>
+          <div class="cloud-info">
+            <strong title="{{ item.filename or item.link }}">{{ item.filename or item.link }}</strong>
+            <span>
+              {% if item.size %}{{ item.size|human_size }} · {% endif %}
+              {% if item.date %}{{ item.date|timestamp }} · {% endif %}
+              {{ item.host or "host" }}
+            </span>
+          </div>
+          <div class="cloud-actions">
+            {% if item.host == "stream" %}
+              <span class="muted small">Streaming no soportado</span>
+            {% else %}
+              <button class="btn small primary js-cloud-play" type="button"
+                data-url="{{ item.link }}" data-name="{{ item.filename or '' }}">Ver</button>
+              <button class="btn small ghost js-cloud-download" type="button"
+                data-url="{{ item.link }}" data-name="{{ item.filename or '' }}">Descargar</button>
+            {% endif %}
+            <button class="btn small ghost js-cloud-delete" type="button"
+              data-url="{{ item.link }}" data-history="0" data-name="{{ item.filename or '' }}">Quitar</button>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state compact">
+      <h2>No hay enlaces guardados</h2>
+      <p>Guarda enlaces desde aquí o desde la web de AllDebrid para tenerlos a mano.</p>
+    </div>
+  {% endif %}
+</section>
+
+<section class="cloud-section">
+  <div class="section-head">
+    <h2>Recientes</h2>
+    <span class="muted">{{ recent|length }}</span>
+  </div>
+  {% if recent %}
+    <div class="cloud-list">
+      {% for item in recent %}
+        <article class="cloud-card">
+          <div class="cloud-host">{{ item.host or "?" }}</div>
+          <div class="cloud-info">
+            <strong title="{{ item.filename or item.link }}">{{ item.filename or item.link }}</strong>
+            <span>
+              {% if item.size %}{{ item.size|human_size }} · {% endif %}
+              {% if item.date %}{{ item.date|timestamp }} · {% endif %}
+              {{ item.host or "host" }}
+            </span>
+          </div>
+          <div class="cloud-actions">
+            {% if item.host == "stream" %}
+              <span class="muted small">Streaming no soportado</span>
+            {% else %}
+              <button class="btn small primary js-cloud-play" type="button"
+                data-url="{{ item.link }}" data-name="{{ item.filename or '' }}">Ver</button>
+              <button class="btn small ghost js-cloud-download" type="button"
+                data-url="{{ item.link }}" data-name="{{ item.filename or '' }}">Descargar</button>
+            {% endif %}
+            <button class="btn small ghost js-cloud-save" type="button"
+              data-url="{{ item.link }}" data-name="{{ item.filename or '' }}">Guardar</button>
+            <button class="btn small ghost js-cloud-delete" type="button"
+              data-url="{{ item.link }}" data-history="1" data-name="{{ item.filename or '' }}">Quitar</button>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state compact">
+      <h2>Sin historial reciente</h2>
+      <p>AllDebrid tiene el registro de enlaces recientes desactivado por defecto. Actívalo en tu cuenta para verlos aquí.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

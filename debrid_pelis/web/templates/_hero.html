@@ -1,0 +1,62 @@
+{% if hero_slides %}
+<section class="hero hero-rotator" data-hero-rotator data-hero-interval="5000" aria-label="Selección de películas destacadas">
+  {% for slide in hero_slides %}
+  {% set featured = slide.card %}
+  {% set meta = slide.meta %}
+  <article class="hero-slide{% if loop.first %} is-active{% endif %}" data-hero-slide data-hero-id="{{ featured.id }}"
+    style="--hero-image: url('{{ featured.background or featured.poster }}')"
+    aria-hidden="{{ 'false' if loop.first else 'true' }}"{% if not loop.first %} inert{% endif %}>
+    <div class="hero-shade"></div>
+    <div class="hero-content">
+      <span class="hero-kicker"><span class="kicker-dot" aria-hidden="true"></span> Selección VELORA · Película destacada</span>
+      <h1>{{ featured.name }}</h1>
+      {% if meta and meta.tagline %}
+        <p class="hero-tagline">“{{ meta.tagline }}”</p>
+      {% endif %}
+      <div class="hero-meta">
+        {% if featured.year %}<span>{{ featured.year }}</span>{% endif %}
+        {% if meta and meta.runtime %}<span class="dot">{{ meta.runtime }}</span>{% endif %}
+        {% if meta and meta.genres %}<span class="dot">{{ meta.genres[:2]|genres_text }}</span>{% endif %}
+        <span class="pill">Película</span>
+      </div>
+      {% if featured.rating %}
+      <div class="hero-score" aria-label="Puntuación {{ featured.rating }} de 10 en {{ featured.rating_source or 'IMDb' }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-velora"></use></svg>
+        <strong>{{ featured.rating }}</strong>
+        <span>{{ featured.rating_source or 'IMDb' }} / 10</span>
+      </div>
+      {% endif %}
+      {% if featured.description %}<p class="hero-description">{{ featured.description|truncate(300) }}</p>{% endif %}
+      <div class="actions hero-actions">
+        <a class="btn primary" href="{{ url_for('title_detail', kind=featured.type, imdb_id=featured.id) }}">Ver ficha</a>
+        {% if slide.source_id %}
+          <button class="btn ghost js-sources" type="button"
+            data-type="movie" data-id="{{ slide.source_id }}" data-title="{{ featured.name }}"
+            data-original-title="{{ meta.original_name or featured.name }}"
+            data-alt-titles="{{ (meta.alternative_titles or [])|join('|') }}"
+            data-anime="{{ '1' if meta.original_language == 'ja' and 'Animaci?n' in (meta.genres or []) else '0' }}"
+            data-tmdb="{{ featured.tmdb_id or '' }}"
+            data-poster="{{ featured.poster or '' }}" data-year="{{ featured.year or '' }}">Buscar fuentes</button>
+        {% endif %}
+        {% if meta and meta.trailer_url %}
+          <a class="btn ghost trailer-link" href="{{ meta.trailer_url }}" target="_blank" rel="noreferrer">
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-trailer"></use></svg>
+            Tráiler
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+  {% if hero_slides|length > 1 %}
+  <div class="hero-dots" role="group" aria-label="Elegir película destacada">
+    {% for slide in hero_slides %}
+    <button class="hero-dot{% if loop.first %} is-active{% endif %}" type="button"
+      data-hero-dot="{{ loop.index0 }}" aria-label="{{ slide.card.name }}"
+      aria-current="{{ 'true' if loop.first else 'false' }}"
+      tabindex="{{ '0' if loop.first else '-1' }}"></button>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}

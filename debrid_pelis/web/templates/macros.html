@@ -1,0 +1,52 @@
+{% macro card(meta) -%}
+{% set href = url_for('title_detail', kind=meta.type, imdb_id=meta.id) %}
+{% if meta.metadata_source == 'Palantir' %}{% set href = href ~ '?archive=1' %}{% endif %}
+<a class="poster-card" href="{{ href }}" data-title="{{ meta.name }}" data-kind="{{ meta.type }}"
+   aria-label="{{ kind_label(meta.type) }}: {{ meta.name }}{% if meta.year %}, {{ meta.year }}{% endif %}{% if meta.rating %}, {{ meta.rating_source or 'IMDb' }} {{ meta.rating }}{% endif %}">
+  <div class="poster">
+    {% if meta.poster %}
+      <img loading="lazy" src="{{ meta.poster }}" alt="Póster de {{ meta.name }}" width="400" height="600">
+    {% else %}
+      <div class="poster-fallback" aria-hidden="true">{{ meta.name[:1]|upper }}</div>
+    {% endif %}
+  </div>
+  <div class="card-title">{{ meta.name }}</div>
+  <div class="card-sub">
+    {{ kind_label(meta.type) }}{% if meta.year %} · {{ meta.year }}{% endif %}{% if meta.rating %} · {{ meta.rating_source or 'IMDb' }} {{ meta.rating }}{% endif %}
+  </div>
+  <span class="card-focus-hint" aria-hidden="true">Abrir ficha →</span>
+</a>
+{%- endmacro %}
+
+{% macro person_link(person) -%}
+{%- if person is mapping -%}
+  {%- set person_name = person.name -%}
+  {%- if person.url -%}
+    <a class="person-link" href="{{ person.url }}" target="_blank" rel="noreferrer"
+       title="{{ person_name }}{% if person.character %} como {{ person.character }}{% endif %}">{{ person_name }}</a>
+  {%- else -%}
+    {{ person_name }}
+  {%- endif -%}
+{%- else -%}
+  <a class="person-link" href="https://www.themoviedb.org/search/person?query={{ person|urlencode }}"
+     target="_blank" rel="noreferrer" title="Buscar {{ person }} en TMDB">{{ person }}</a>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro library_card(item) -%}
+<a class="poster-card" href="{{ url_for('library_item_page', key=item.key) }}" data-title="{{ item.title }}" data-kind="{{ item.kind }}"
+   aria-label="{{ kind_label(item.kind) }}: {{ item.title }}{% if item.year %}, {{ item.year }}{% endif %}{% if item.kind == 'series' %}, {{ item.episode_count }} episodios{% endif %}">
+  <div class="poster">
+    {% if item.poster %}
+      <img loading="lazy" src="{{ item.poster }}" alt="Póster de {{ item.title }}" width="400" height="600">
+    {% else %}
+      <div class="poster-fallback" aria-hidden="true">{{ item.title[:1]|upper }}</div>
+    {% endif %}
+  </div>
+  <div class="card-title">{{ item.title }}</div>
+  <div class="card-sub">
+    {{ kind_label(item.kind) }}{% if item.year %} · {{ item.year }}{% endif %}{% if item.kind == 'series' %} · {{ item.episode_count }} ep.{% endif %}
+  </div>
+  <span class="card-focus-hint" aria-hidden="true">Abrir ficha →</span>
+</a>
+{%- endmacro %}

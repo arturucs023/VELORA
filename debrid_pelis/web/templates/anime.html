@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "macros.html" import card %}
+{% block title %}Anime · VELORA{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Anime · {{ 'Películas' if kind == 'movie' else 'Series' }}</span>
+    <h1>{{ 'Películas anime' if kind == 'movie' else 'Series anime' }}</h1>
+    <p class="page-lede">
+      Solo animación japonesa: películas y series con idioma original japonés,
+      separadas para que encuentres exactamente lo que buscas.
+    </p>
+  </div>
+</div>
+
+<nav class="catalog-tabs" aria-label="Cambiar tipo de anime">
+  <a class="{{ 'active' if kind == 'movie' else '' }}"
+     href="{{ url_for('anime_page', tipo='movie', sort=sort) }}">Películas</a>
+  <a class="{{ 'active' if kind == 'series' else '' }}"
+     href="{{ url_for('anime_page', tipo='series', sort=sort) }}">Series</a>
+  <span class="catalog-tabs-spacer"></span>
+  <a class="catalog-tabs-secondary {{ 'active' if sort == 'popular' else '' }}"
+     href="{{ url_for('anime_page', tipo=kind, sort='popular') }}">Populares</a>
+  <a class="catalog-tabs-secondary {{ 'active' if sort == 'top' else '' }}"
+     href="{{ url_for('anime_page', tipo=kind, sort='top') }}">Mejor valoradas</a>
+  <a class="catalog-tabs-secondary {{ 'active' if sort == 'recent' else '' }}"
+     href="{{ url_for('anime_page', tipo=kind, sort='recent') }}">Recientes</a>
+</nav>
+
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+
+{% if items %}
+<div class="poster-grid">
+  {% for meta in items %}{{ card(meta) }}{% endfor %}
+</div>
+{% if prev_page or next_page %}
+<nav class="pagination" aria-label="Paginación de anime">
+  {% if prev_page %}
+    <a class="btn ghost" href="{{ url_for('anime_page', tipo=kind, sort=sort, page=prev_page) }}">← Anterior</a>
+  {% else %}
+    <span></span>
+  {% endif %}
+  <span class="muted">Página {{ page }}{% if total_pages %} de {{ total_pages }}{% endif %}</span>
+  {% if next_page %}
+    <a class="btn ghost" href="{{ url_for('anime_page', tipo=kind, sort=sort, page=next_page) }}">Siguiente →</a>
+  {% else %}
+    <span></span>
+  {% endif %}
+</nav>
+{% endif %}
+{% elif not error %}
+<div class="empty-state">
+  <h2>Sin anime disponible</h2>
+  <p>No hay resultados para esta combinación. Prueba otra pestaña u orden.</p>
+</div>
+{% endif %}
+{% endblock %}

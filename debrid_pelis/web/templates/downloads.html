@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Descargas · VELORA{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Cola de trabajo</span>
+    <h1>Descargas</h1>
+    <p class="muted">Carpeta: <code>{{ folder }}</code></p>
+  </div>
+  <div class="actions">
+    <button class="btn ghost" type="button" id="refresh-downloads">Actualizar</button>
+    <a class="btn ghost" href="{{ url_for('library_page') }}">Biblioteca</a>
+  </div>
+</div>
+
+{% if not has_alldebrid %}
+<div class="alert error">No hay API key de AllDebrid. Configúrala en <a href="{{ url_for('settings_page') }}">Ajustes</a> para descargar.</div>
+{% endif %}
+
+<form class="add-form" id="add-form">
+  <div class="add-form-main">
+    <label>
+      Magnet o enlace
+      <input type="text" name="source" placeholder="magnet:?xt=urn:btih:...  o  https://1fichier.com/?..." required>
+    </label>
+    <label class="password-field">
+      Contraseña (opcional)
+      <input type="text" name="password" placeholder="Si el enlace está protegido">
+    </label>
+  </div>
+  <button class="btn primary" type="submit">Añadir a descargas</button>
+</form>
+
+<div class="downloads-list" id="downloads-list">
+  <div class="loading">Cargando descargas...</div>
+</div>
+{% endblock %}

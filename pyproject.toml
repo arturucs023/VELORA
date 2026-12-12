@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "debrid-pelis"
+version = "1.32.0"
+description = "VELORA: descargador y centro multimedia local para AllDebrid (magnet, torrent y hosts)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "VELORA contributors" }]
+dependencies = [
+  "requests>=2.31,<3",
+  "Flask>=3.0,<4",
+  "curl_cffi>=0.17,<1",
+  "yt-dlp>=2025.1,<2027",
+  "PySocks>=1.7,<2",
+  "imageio-ffmpeg>=0.6,<1",
+]
+
+[project.scripts]
+debrid-pelis = "debrid_pelis.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["debrid_pelis*"]
+
+[tool.setuptools.package-data]
+"debrid_pelis.web" = ["templates/*.html", "static/*", "static/fonts/*", "*.js"]
